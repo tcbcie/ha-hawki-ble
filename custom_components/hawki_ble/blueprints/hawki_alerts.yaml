@@ -1,0 +1,133 @@
+blueprint:
+  name: HAWKi oil tank alerts
+  description: >-
+    Notifications for a Magnus HAWKi oil tank (local Bluetooth integration):
+    low oil, delivery received, monitor battery low, the monitor not seeing the oil
+    for a while, and HAWKi firmware changes.
+    Each alert can be switched off. By default it uses Home Assistant's notification
+    bell; replace the action with your phone's notify action to get push notifications.
+  domain: automation
+  source_url: https://github.com/tcbcie/ha-hawki-ble/blob/main/custom_components/hawki_ble/blueprints/hawki_alerts.yaml
+  input:
+    entities:
+      name: HAWKi entities
+      input:
+        low_oil:
+          name: Low oil
+          selector: { entity: { filter: { integration: hawki_ble, domain: binary_sensor } } }
+        battery_low:
+          name: Battery low
+          selector: { entity: { filter: { integration: hawki_ble, domain: binary_sensor, device_class: battery } } }
+        delivery:
+          name: Delivery
+          selector: { entity: { filter: { integration: hawki_ble, domain: event } } }
+        status:
+          name: Status
+          selector: { entity: { filter: { integration: hawki_ble, domain: sensor, device_class: enum } } }
+        remaining:
+          name: Oil remaining (optional, used in messages)
+          default: ""
+          selector: { entity: { filter: { integration: hawki_ble, domain: sensor, device_class: volume_storage } } }
+        days_to_empty:
+          name: Days to empty (optional, used in messages)
+          default: ""
+          selector: { entity: { filter: { integration: hawki_ble, domain: sensor } } }
+    which:
+      name: Which alerts
+      input:
+        alert_low_oil: { name: Low oil, default: true, selector: { boolean: {} } }
+        alert_delivery: { name: Delivery received, default: true, selector: { boolean: {} } }
+        alert_battery: { name: Monitor battery low, default: true, selector: { boolean: {} } }
+        alert_status:
+          name: Monitor not seeing the oil / sensor error
+          description: Only after it has lasted for the time below.
+          default: true
+          selector: { boolean: {} }
+        status_hours:
+          name: Wait before the "not seeing the oil" alert
+          default: 6
+          selector: { number: { min: 1, max: 48, unit_of_measurement: h } }
+        alert_firmware: { name: HAWKi firmware changed, default: true, selector: { boolean: {} } }
+    notify:
+      name: Notification
+      input:
+        notify_action:
+          name: Send with
+          description: >-
+            Use the variables {{ title }} and {{ message }}. For a phone, choose
+            "Notifications: Send a notification via mobile_app_…".
+          default:
+            - action: persistent_notification.create
+              data:
+                title: "{{ title }}"
+                message: "{{ message }}"
+          selector: { action: {} }
+
+mode: queued
+max_exceeded: silent
+
+triggers:
+  - trigger: state
+    entity_id: !input low_oil
+    from: "off"
+    to: "on"
+    id: low_oil
+  - trigger: state
+    entity_id: !input delivery
+    not_from: ["unavailable", "unknown"]
+    id: delivery
+  - trigger: state
+    entity_id: !input battery_low
+    from: "off"
+    to: "on"
+    id: battery
+  - trigger: state
+    entity_id: !input status
+    to: ["no_target", "error"]
+    for: { hours: !input status_hours }
+    id: status
+  - trigger: event
+    event_type: repairs_issue_registry_updated
+    event_data: { action: create, domain: hawki_ble }
+    id: firmware
+
+variables:
+  enabled:
+    low_oil: !input alert_low_oil
+    delivery: !input alert_delivery
+    battery: !input alert_battery
+    status: !input alert_status
+    firmware: !input alert_firmware
+  remaining_entity: !input remaining
+  days_entity: !input days_to_empty
+  status_hours: !input status_hours
+  litres: >-
+    {{ states(remaining_entity) | float(none) if remaining_entity else none }}
+  days: >-
+    {{ states(days_entity) | float(none) if days_entity else none }}
+  title: >-
+    {{ {'low_oil': 'Oil is running low', 'delivery': 'Oil delivered',
+        'battery': 'Tank monitor battery low', 'status': 'Tank monitor needs a look',
+        'firmware': 'Tank monitor firmware changed'}[trigger.id] }}
+  message: >-
+    {% if trigger.id == 'low_oil' %}
+      The tank is at {{ states(trigger.entity_id.replace('binary_sensor.', 'sensor.').replace('_low_oil', '_level')) | float(0) | round(0) }}%
+      {%- if litres is not none %} ({{ litres | round(0) | int }} L left){% endif %}
+      {%- if days is not none %}, about {{ days | round(0) | int }} days at the current usage{% endif %}. Time to order oil.
+    {% elif trigger.id == 'delivery' %}
+      {% set a = trigger.to_state.attributes %}
+      About {{ a.added | round(0) | int }} {{ a.unit }} added ({{ a.before | round(0) | int }} → {{ a.after | round(0) | int }}).
+    {% elif trigger.id == 'battery' %}
+      The HAWKi's CR123A battery is getting low. Order a replacement; the Magnus app will call it bad at 2.74 V.
+    {% elif trigger.id == 'status' %}
+      The HAWKi has reported "{{ trigger.to_state.state | replace('no_target', 'not seeing the oil') | replace('error', 'sensor error') }}"
+      for {{ status_hours }} hours. Check it is seated on the tank with a clear view of the oil.
+    {% else %}
+      The HAWKi's firmware has changed. Check Settings → Repairs, and compare the readings with the Magnus app.
+    {% endif %}
+
+conditions:
+  - condition: template
+    value_template: "{{ enabled[trigger.id] }}"
+
+actions: !input notify_action

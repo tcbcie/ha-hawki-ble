@@ -1,0 +1,203 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "description": "Choose the HAWKi monitor that Home Assistant can hear.",
+        "data": {
+          "address": "Monitor"
+        }
+      },
+      "shape": {
+        "title": "Tank shape",
+        "description": "What kind of tank is the HAWKi fitted to? Choose \"Simple\" to enter only a depth and capacity, or to skip litres for now.\n\nReadings come from the monitor's Bluetooth broadcasts via any Home Assistant Bluetooth receiver in range (built-in adapter or ESPHome proxy).",
+        "data": {
+          "shape": "Tank shape"
+        }
+      },
+      "dimensions": {
+        "title": "Tank dimensions",
+        "description": "Inside measurements of the {shape} tank, in millimetres.\n\n- **Outlet height**: how far above the bottom the outlet pipe is. Oil below it can't be used and isn't counted. 0 if it draws from the bottom.\n- **Sensor offset**: how far the radar sits above the top of the tank's inside. 0 if it sits flush on top.",
+        "data": {
+          "length_mm": "Length",
+          "width_mm": "Width",
+          "height_mm": "Height",
+          "diameter_mm": "Diameter",
+          "outlet_mm": "Outlet height above bottom",
+          "offset_mm": "Sensor offset above tank top",
+          "usable_depth_mm": "Usable depth (sensor down to outlet)",
+          "capacity_l": "Usable capacity"
+        }
+      },
+      "review": {
+        "title": "Check and finish",
+        "description": "{summary}\n\nCompare this with the tank details in the Magnus app. If it doesn't match, finish here and correct the dimensions under **Configure**.\n\n**Low oil** turns on when the level falls to the threshold below, so there's time to order.",
+        "data": {
+          "low_level_pct": "Low oil warning at"
+        }
+      }
+    },
+    "error": {
+      "outlet_too_high": "The outlet must be lower than the tank's height.",
+      "no_capacity": "These dimensions give no usable volume."
+    },
+    "abort": {
+      "already_configured": "This monitor is already set up.",
+      "no_devices_found": "No HAWKi heard yet. Home Assistant needs a Bluetooth receiver in range of the tank: its own Bluetooth adapter or an ESPHome Bluetooth proxy (a proxy is not required). Also make sure the monitor is activated.",
+      "not_supported": "This device is not a HAWKi."
+    }
+  },
+  "options": {
+    "step": {
+      "shape": {
+        "title": "Tank shape",
+        "description": "What kind of tank is the HAWKi fitted to?",
+        "data": {
+          "shape": "Tank shape"
+        }
+      },
+      "dimensions": {
+        "title": "Tank dimensions",
+        "description": "Inside measurements of the {shape} tank, in millimetres.\n\n- **Outlet height**: how far above the bottom the outlet pipe is. Oil below it can't be used and isn't counted. 0 if it draws from the bottom.\n- **Sensor offset**: how far the radar sits above the top of the tank's inside. 0 if it sits flush on top.",
+        "data": {
+          "length_mm": "Length",
+          "width_mm": "Width",
+          "height_mm": "Height",
+          "diameter_mm": "Diameter",
+          "outlet_mm": "Outlet height above bottom",
+          "offset_mm": "Sensor offset above tank top",
+          "usable_depth_mm": "Usable depth (sensor down to outlet)",
+          "capacity_l": "Usable capacity"
+        }
+      },
+      "review": {
+        "title": "Check and finish",
+        "description": "{summary}\n\nCompare this with the tank details in the Magnus app. If it doesn't match, finish here and correct the dimensions under **Configure**.\n\n**Low oil** turns on when the level falls to the threshold below, so there's time to order.",
+        "data": {
+          "low_level_pct": "Low oil warning at"
+        }
+      }
+    },
+    "error": {
+      "outlet_too_high": "The outlet must be lower than the tank's height.",
+      "no_capacity": "These dimensions give no usable volume."
+    }
+  },
+  "selector": {
+    "shape": {
+      "options": {
+        "rectangular": "Rectangular (box)",
+        "vertical_cylinder": "Upright cylinder",
+        "horizontal_cylinder": "Horizontal cylinder (lying on its side)",
+        "linear": "Simple: depth and capacity only"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance": {
+        "name": "Distance to oil"
+      },
+      "oil_depth": {
+        "name": "Oil depth"
+      },
+      "level": {
+        "name": "Level"
+      },
+      "volume": {
+        "name": "Oil remaining"
+      },
+      "capacity": {
+        "name": "Usable capacity"
+      },
+      "battery_voltage": {
+        "name": "Battery voltage"
+      },
+      "last_reading": {
+        "name": "Last reading"
+      },
+      "firmware_fingerprint": {
+        "name": "Firmware fingerprint"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "ok": "OK",
+          "no_target": "Not seeing the oil",
+          "nearly_empty": "Nearly empty",
+          "waiting": "Waiting for first reading",
+          "error": "Sensor error"
+        }
+      },
+      "usage": {
+        "name": "Daily usage"
+      },
+      "days_to_empty": {
+        "name": "Days to empty"
+      }
+    },
+    "button": {
+      "read_fingerprint": {
+        "name": "Read firmware fingerprint"
+      }
+    },
+    "binary_sensor": {
+      "problem": {
+        "name": "Sensor problem"
+      },
+      "nearly_empty": {
+        "name": "Nearly empty"
+      },
+      "battery_low": {
+        "name": "Battery low"
+      },
+      "low_oil": {
+        "name": "Low oil"
+      }
+    },
+    "event": {
+      "delivery": {
+        "name": "Delivery",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "refill": "Oil delivered"
+            }
+          }
+        }
+      }
+    }
+  },
+  "issues": {
+    "firmware_changed": {
+      "title": "{name}: firmware changed to version {new}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Check the HAWKi readings",
+            "description": "The HAWKi now reports firmware {new}. This integration decodes a reverse-engineered broadcast format, checked against firmware {tested}; a new version could change it and give wrong readings.\n\nCompare the level and battery shown in Home Assistant with the Magnus app. If they match, submit to accept firmware {new} and clear this repair. If they don't, leave this open and don't rely on the Home Assistant figures."
+          }
+        }
+      }
+    },
+    "fingerprint_changed": {
+      "title": "{name}: firmware contents changed",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Check the HAWKi readings",
+            "description": "The HAWKi's firmware has been replaced, even if the version number looks the same: its SHA-256 changed from {old}… to {new}…. This integration's decoder was checked against firmware {tested}.\n\nCompare the level and battery shown in Home Assistant with the Magnus app. If they match, submit to accept this firmware as the new baseline. If they don't, leave this open and don't rely on the Home Assistant figures."
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_connectable": {
+      "message": "No Bluetooth adapter or proxy that can connect is in range of the HAWKi ({address}). An ESPHome proxy needs active connections enabled."
+    },
+    "read_failed": {
+      "message": "Couldn't read the firmware fingerprint: {error}. Close the Magnus app (the HAWKi takes one connection at a time) and try again."
+    }
+  }
+}

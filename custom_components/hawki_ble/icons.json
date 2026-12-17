@@ -1,0 +1,50 @@
+{
+  "entity": {
+    "sensor": {
+      "status": {
+        "default": "mdi:check-circle-outline",
+        "state": {
+          "ok": "mdi:check-circle-outline",
+          "no_target": "mdi:radar",
+          "nearly_empty": "mdi:storage-tank-outline",
+          "waiting": "mdi:timer-sand",
+          "error": "mdi:alert-circle-outline"
+        }
+      },
+      "level": {
+        "default": "mdi:gauge",
+        "range": {
+          "0": "mdi:gauge-empty",
+          "20": "mdi:gauge-low",
+          "45": "mdi:gauge",
+          "75": "mdi:gauge-full"
+        }
+      },
+      "volume": { "default": "mdi:storage-tank" },
+      "capacity": { "default": "mdi:storage-tank-outline" },
+      "usage": { "default": "mdi:chart-line-variant" },
+      "days_to_empty": { "default": "mdi:calendar-clock" },
+      "distance": { "default": "mdi:arrow-expand-down" },
+      "oil_depth": { "default": "mdi:arrow-collapse-up" },
+      "last_reading": { "default": "mdi:clock-check-outline" },
+      "battery_voltage": { "default": "mdi:battery-heart-variant" },
+      "firmware_fingerprint": { "default": "mdi:fingerprint" }
+    },
+    "binary_sensor": {
+      "low_oil": {
+        "default": "mdi:oil-level",
+        "state": { "on": "mdi:oil-level", "off": "mdi:storage-tank" }
+      },
+      "nearly_empty": {
+        "default": "mdi:storage-tank-outline",
+        "state": { "on": "mdi:alert", "off": "mdi:storage-tank-outline" }
+      }
+    },
+    "button": {
+      "read_fingerprint": { "default": "mdi:fingerprint" }
+    },
+    "event": {
+      "delivery": { "default": "mdi:truck-delivery" }
+    }
+  }
+}
