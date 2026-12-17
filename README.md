@@ -79,4 +79,4 @@ The integration includes a blueprint, **HAWKi oil tank alerts**, for low oil, de
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The ported decoder's original MIT notice is in [THIRD_PARTY_LICENSES.md](custom_components/hawki_ble/THIRD_PARTY_LICENSES.md).
